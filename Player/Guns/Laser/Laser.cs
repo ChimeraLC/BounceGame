@@ -9,6 +9,7 @@ public class Laser : Gun
     public Laser()
     {
         remainingCharge = maxCharge;
+        
         heldWeapon = true;
     }
 
@@ -29,9 +30,10 @@ public class Laser : Gun
     //         remainingCharge = Mathf.Min(remainingCharge + delta, maxCharge);
     // }
 
-    public override void Reload()
+    public override void Reload(Player player)
     {
-        remainingCharge = Mathf.Min(remainingCharge + maxCharge / 2, maxCharge);
+        remainingCharge = Mathf.Min(remainingCharge + (maxCharge / 2 * 
+        player.upgradeTracker.GetUpgradeCount(Upgrade.Reload) * 0.5f), maxCharge);
     }
     public override bool CanFire()
     {

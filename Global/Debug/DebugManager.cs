@@ -8,7 +8,7 @@ public partial class DebugManager: Control
     private RichTextLabel leftMiddleLabel;
     private RichTextLabel rightTopLabel;
     private Label centerLabel;
-    private TextEdit console;
+    public TextEdit console;
     
     public static bool Ghosting;
     public override void _Ready()
@@ -77,8 +77,23 @@ public partial class DebugManager: Control
             case "showupgrades":
                 UpgradeManager.Instance.ShowUpgrades();
             break;
+            case "giveupgrade":
+                if (parsed.Length > 1)
+                    UpgradeManager.Instance.ConsoleGiveUpgrade(parsed[1]);
+                else
+                    Logger.Log($"No upgrade named for GiveUpgrade", LogLevel.warn);
+            break;
+            case "spawnenemy":
+                if (parsed.Length > 1)
+                    EnemyManager.Instance.ConsoleSpawnEnemy(parsed[1]);
+                else
+                    Logger.Log($"No enemy named for SpawnEnemy", LogLevel.warn);
+            break;
             case "heal":
                 Player.Instance.Heal(1000);
+            break;
+            default:
+                Logger.Log($"No command {parsed[0]}", LogLevel.warn);
             break;
         }
     }

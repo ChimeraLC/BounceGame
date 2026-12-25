@@ -8,6 +8,8 @@ public class Shotgun : Gun
     public Shotgun()
     {
         remainingAmmo = 2;
+        maxAmmo = 2;
+        ammoReload = 1;
     }
 
     public override string GetName() { return "Shotgun"; }
@@ -59,11 +61,6 @@ public class Shotgun : Gun
         }
 
         return returnVector;
-    }
-
-    public override void Reload()
-    {
-        remainingAmmo = Mathf.Min(remainingAmmo + 1, 2);
     }
 
     public override void DisplayAmmo(Control owner, Vector2 centerPosition)

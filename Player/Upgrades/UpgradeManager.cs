@@ -133,10 +133,28 @@ public class UpgradeManager : Control
     {
         Logger.Log($"Giving upgrade: {upgrade}", LogLevel.info);
         // Edge cases
-        // switch (upgrade)
-        // {
-        // }
+        switch (upgrade)
+        {
+            case Upgrade.Shotgun:
+                Player.Instance.ReplaceGun(new Shotgun());
+            break;
+            default:
+                Player.Instance.upgradeTracker.AddUpgrade(upgrade);
+            break;
+        }
         
-        Player.Instance.upgradeTracker.AddUpgrade(upgrade);
+    }
+
+    public void ConsoleGiveUpgrade(string upgradeName)
+    {
+        if (Enum.TryParse<Upgrade>(upgradeName, true, out Upgrade result))
+        {
+            GiveUpgrade(result);
+            Logger.Log($"Gave Upgrade {upgradeName}", LogLevel.info);
+        }
+        else
+        {
+            Logger.Log($"No upgrade named {upgradeName}", LogLevel.warn);
+        }
     }
 }

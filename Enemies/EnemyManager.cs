@@ -14,7 +14,13 @@ public enum EnemyType
     JellyfishPregnant,
     TickEnemy,
     UpgradeOrb,
+
+
+
+    TeethBoss,
+    IntestinesBoss,
 }
+
 
 public class EnemyManager
 {
@@ -35,6 +41,9 @@ public class EnemyManager
         [EnemyType.TickEnemy] = "res://Enemies/BasicEnemies/Tick/TickEnemy.tscn",
         [EnemyType.JellyfishBasic] = "res://Enemies/BasicEnemies/Jellyfish/JellyfishEnemy.tscn",
         [EnemyType.JellyfishPregnant] = "res://Enemies/BasicEnemies/Jellyfish/JellyfishPregnant.tscn",
+
+        [EnemyType.TeethBoss] = "res://Enemies/Bosses/Teeth/TeethBoss.tscn",
+        [EnemyType.IntestinesBoss] = "res://Enemies/Bosses/Intestines/IntestineMain.tscn",
     };
 
     public EnemyManager()
@@ -54,6 +63,11 @@ public class EnemyManager
         [EnemyType.TickEnemy] = 0,
         [EnemyType.JellyfishBasic] = 2,
         [EnemyType.JellyfishPregnant] = 3,
+
+
+        // Not relevant?
+        [EnemyType.TeethBoss] = 20,
+        [EnemyType.IntestinesBoss] = 20,
     };
 
     public void RegisterEnemy(Enemy newEnemy)
@@ -134,6 +148,19 @@ public class EnemyManager
         }
 
         return null;
+    }
+
+    public void ConsoleSpawnEnemy(string enemyName)
+    {
+        if (Enum.TryParse<EnemyType>(enemyName, true, out EnemyType result))
+        {
+            SpawnEnemy(result);
+            Logger.Log($"Spawned enemy {enemyName}", LogLevel.info);
+        }
+        else
+        {
+            Logger.Log($"No enemy named {enemyName}", LogLevel.warn);
+        }
     }
 
     private PackedScene GetPrefab(EnemyType enemyType)

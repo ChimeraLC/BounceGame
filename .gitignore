@@ -16,3 +16,6 @@ data_*/
 mono_crash.*.json
 
 .vscode/
+
+*.png
+*.png.import

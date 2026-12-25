@@ -10,6 +10,8 @@ public abstract class Gun
 {
     protected int remainingAmmo;
     protected float reloadTime;
+    protected int maxAmmo = 6;
+    protected int ammoReload = 2;
 
     public bool heldWeapon {protected set; get; }
     public virtual bool CanFire() {return reloadTime <= 0 && remainingAmmo > 0;}
@@ -35,7 +37,13 @@ public abstract class Gun
         }
     }
 
-    public abstract void Reload();
+    public virtual void Reload(Player player)
+    {
+        int reloadAmount = ammoReload * (1 + 
+        (int) Math.Ceiling(player.upgradeTracker.GetUpgradeCount(Upgrade.Reload) * 0.5f));
+
+        remainingAmmo = Mathf.Min(remainingAmmo + reloadAmount, maxAmmo);
+    }
 
     public virtual void TickGunPassive( float delta )
     {

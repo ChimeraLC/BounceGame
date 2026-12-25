@@ -6,6 +6,8 @@ public class Pistol : Gun
     public Pistol()
     {
         remainingAmmo = 6;
+        ammoReload = 2;
+        maxAmmo = 6;
     }
     public override string GetName() { return "Revolver"; }
 
@@ -31,11 +33,6 @@ public class Pistol : Gun
                 hitEnemy.TakeDamage(1.0f * firingPlayer.GetDamageModifier());
             }
         });
-    }
-
-    public override void Reload()
-    {
-        remainingAmmo = Mathf.Min(remainingAmmo + 3, 6);
     }
 
     public override void DisplayAmmo(Control owner, Vector2 centerPosition)

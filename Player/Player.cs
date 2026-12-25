@@ -35,7 +35,8 @@ public class Player : Node2D, HitboxOwner
 
     // Upgrades
     public UpgradeTracker upgradeTracker {get; private set;}
-
+    private int lifestealTracker = 0;
+    private const int lifestealReq = 3;
 
     public override void _Ready()
     {
@@ -83,10 +84,6 @@ public class Player : Node2D, HitboxOwner
 
         Update();
     }
-
-    public int GetHP() { return health; }
-
-    public void Heal(int healAmount) { health = Mathf.Min(MaxHealth, health + healAmount); OnHealthUpdate(); }
 
     public void UpdateHitbox() { hitbox.center = GlobalPosition; }
     public Hitbox GetHitbox() { return hitbox; }
@@ -140,6 +137,12 @@ public class Player : Node2D, HitboxOwner
         return currentGun;
     }
 
+    public void ReplaceGun(Gun newGun)
+    {
+        guns[currentGunIndex] = newGun;
+        currentGun = guns[currentGunIndex];
+    }
+
     private void SwapGun(bool forward)
     {
         currentGunIndex += forward ? 1 : -1;
@@ -158,6 +161,28 @@ public class Player : Node2D, HitboxOwner
         baseModifier += upgradeTracker.GetUpgradeCount(Upgrade.DamageUp) * 0.25f; // Each damageup gives +25% damage
 
         return baseModifier;
+    }
+
+    public void OnEnemyKilled(int xpWorth)
+    {
+        AddXP(xpWorth);
+
+        // 'Significant' enemy
+        if (xpWorth > 0)
+        {
+            // Lifesteal
+            if (upgradeTracker.HasUpgrade(Upgrade.Lifesteal))
+            {
+                // if (IsFullHP()) // Maybe want to only track while missing hp?
+                lifestealTracker++;
+                if (lifestealTracker >= lifestealReq)
+                {
+                    Logger.Log("Triggering lifesteal heal", LogLevel.info);
+                    lifestealTracker -= lifestealReq;
+                    Heal(1);
+                }
+            }
+        }
     }
 
     public override void _Draw()
@@ -185,7 +210,7 @@ public class Player : Node2D, HitboxOwner
     private void OnBounce()
     {
         // For now, just reload on touch
-        currentGun.Reload();
+        currentGun.Reload(this);
     }
 
 
@@ -359,6 +384,10 @@ public class Player : Node2D, HitboxOwner
     }
 
 // MARK: Health and xp
+    public int GetHP() { return health; }
+
+    public void Heal(int healAmount) { health = Mathf.Min(MaxHealth, health + healAmount); OnHealthUpdate(); }
+
     public void TakeDamage(int damage)
     {
         if (hitTimer <= 0)
@@ -368,6 +397,8 @@ public class Player : Node2D, HitboxOwner
             OnHealthUpdate();
         }
     }
+
+    public bool IsFullHP() { return health == MaxHealth; }
 
     public void AddXP(int xpAmount)
     {

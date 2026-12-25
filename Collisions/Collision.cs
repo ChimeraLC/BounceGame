@@ -177,13 +177,13 @@ public partial class CollisionManager
     // TODO: Somehow, the register unregister should be automatic
     public static void AddHitbox(Hitbox inHitbox)
     {
-        Logger.Log($"Adding collision obstacle {inHitbox}", LogLevel.info);
+        Logger.Log($"Adding collision obstacle {inHitbox}", LogLevel.debug);
         Instance.hitboxes.Add(inHitbox);
     }
 
     public static void RemoveHitbox(Hitbox outHitbox)
     {
-        Logger.Log($"Removing collsion hitbox {outHitbox}", LogLevel.info);
+        Logger.Log($"Removing collsion hitbox {outHitbox}", LogLevel.debug);
         Instance.hitboxes.Remove(outHitbox);
     }
 

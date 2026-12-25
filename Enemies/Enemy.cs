@@ -121,8 +121,10 @@ public abstract class Enemy : Node2D, HitboxOwner
     protected virtual void OnDeath()
     {
         if (Player.Instance != null)
-            Player.Instance.AddXP(xpWorth);
-    
+        {
+            Player.Instance.OnEnemyKilled(xpWorth);
+        }
+
         CollisionManager.RemoveHitbox(GetHitbox());
     }
 }

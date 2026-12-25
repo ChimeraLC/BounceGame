@@ -120,21 +120,25 @@ public partial class GameManager : Node
 
     private void TickDebug(float delta)
     {
-        if (Input.IsActionJustPressed("debug_ghost"))
+        // Disabled while console is up
+        if (!DebugManager.Instance.console.Visible)
         {
-            DebugManager.Ghosting = !DebugManager.Ghosting;
-            DebugManager.DebugStringMiddle(DebugManager.Ghosting ?
-                "GHOSTING" : "");
-        }
+            if (Input.IsActionJustPressed("debug_ghost"))
+            {
+                DebugManager.Ghosting = !DebugManager.Ghosting;
+                DebugManager.DebugStringMiddle(DebugManager.Ghosting ?
+                    "GHOSTING" : "");
+            }
 
-        if (Input.IsActionJustPressed("debug_hitbox"))
-        {
-            DebugManager.ToggleFlag(DebugFlag.DrawUnitHitboxes);
-        }
+            if (Input.IsActionJustPressed("debug_hitbox"))
+            {
+                DebugManager.ToggleFlag(DebugFlag.DrawUnitHitboxes);
+            }
 
-        if (Input.IsActionJustPressed("debug_pause"))
-        {
-            SetPaused(!paused);
+            if (Input.IsActionJustPressed("debug_pause"))
+            {
+                SetPaused(!paused);
+            }
         }
     }
 

@@ -6,7 +6,10 @@ public enum Upgrade
     DamageUp, // Increases damage, repeatable
     JetControls, // Can use WASD to slightly control movement
     TimeSlow, // Can hold rmb to slow time
-    Pierce,
+    Pierce, // Pierce through more enemies
+    Reload, // Increases reload amount
+    Shotgun, // Swaps to having a shotgun
+    Lifesteal, // Gets health back every x kills
 }
 
 public struct UpgradeRequirement
@@ -25,9 +28,12 @@ public class UpgradeData
         new Dictionary<Upgrade, (string name, string description)>
     {
         [Upgrade.DamageUp] = ("Damage Up", "Increases damage by 1"),
-        [Upgrade.JetControls] = ("Jet Controls", "Use A and D to control in-air movement slightly."),
+        [Upgrade.JetControls] = ("Jet Controls", "Use A and D to control in-air movement slightly"),
         [Upgrade.TimeSlow] = ("Time Slow", "Hold RMB to slow down time"),
-        [Upgrade.Pierce] = ("Pierce", "Bullets pierce through enemies")
+        [Upgrade.Pierce] = ("Pierce", "Bullets pierce through one additional enemy"),
+        [Upgrade.Reload] = ("Reload", "Reload 50% more bullets, rounded up"),
+        [Upgrade.Shotgun] = ("Shotgun", "Swaps to a shotgun shooting multiple bullets"),
+        [Upgrade.Lifesteal] = ("Lifesteal", "Restore 1 hp every 8 kills"),
     };
 
     public static Dictionary<Upgrade, UpgradeRequirement> UpgradeReqs = 
@@ -37,6 +43,9 @@ public class UpgradeData
         [Upgrade.JetControls] = new UpgradeRequirement(true),
         [Upgrade.TimeSlow] = new UpgradeRequirement(true),  
         [Upgrade.Pierce] = new UpgradeRequirement(true),  
+        [Upgrade.Reload] = new UpgradeRequirement(false),  
+        [Upgrade.Shotgun] = new UpgradeRequirement(true),  
+        [Upgrade.Lifesteal] = new UpgradeRequirement(true),
     };
 
     public static (string name, string description) GetData(Upgrade upgrade)
