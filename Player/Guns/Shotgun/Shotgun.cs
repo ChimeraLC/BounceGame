@@ -2,7 +2,7 @@ using Godot;
 
 public class Shotgun : Gun
 {
-    private int shotCount = 4;
+    private int baseShotCount = 3;
     private float shotSpacing = Mathf.Pi / 24;
 
     public Shotgun()
@@ -38,6 +38,15 @@ public class Shotgun : Gun
         }
     }
 
+    private int GetShotCount()
+    {
+        if (Player.Instance != null)
+        {
+            return baseShotCount + Player.Instance.upgradeTracker.GetUpgradeCount(Upgrade.ShotgunBullets);
+        }
+        return baseShotCount;
+    }
+
     public override void DrawPreview( Player player, Vector2 aimDirection )
     {
         if (CanFire())
@@ -51,9 +60,10 @@ public class Shotgun : Gun
 
     private Vector2[] GetShotgunDirections( Vector2 aimDirection )
     {
+        int shotCount = GetShotCount();
         Vector2[] returnVector = new Vector2[shotCount];
         float startAngle = -shotSpacing * (
-            (shotCount % 2 == 1) ? (shotCount - 1) / 2 : shotCount / 2.0f);
+            (shotCount - 1) / 2.0f);
 
         for (int i = 0; i < shotCount; i++)
         {

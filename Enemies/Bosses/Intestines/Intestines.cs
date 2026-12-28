@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Drawing;
 using System.Security.Cryptography;
 
@@ -29,6 +30,15 @@ public class Intestines : Boss
 	const int waitHigh = 5;
 	float waitTimer = 0;
 	public Node2D warnIndicator;
+
+	private enum IntestinesState
+	{
+		alive,
+		dead,
+	}
+	private float deathTimer = 0;
+
+	private IntestinesState currentState = IntestinesState.alive;
 
 	public override void _Ready()
 	{
@@ -63,20 +73,29 @@ public class Intestines : Boss
 	// Completely unique logic
 	public override void Tick(float delta)
 	{
-		warnIndicator.Visible = waitTimer > 0;
-
-		if (waitTimer < 0)
+		if (currentState == IntestinesState.alive)
 		{
-			bodyOffset += delta * travelSpeed;
-			if (bodyOffset > endOffset)
+			warnIndicator.Visible = waitTimer > 0;
+
+			if (waitTimer < 0)
 			{
-				GenBodyPosition();
-				waitTimer = (float) rand.NextDouble() * (waitHigh - waitLow) + waitLow;
+				bodyOffset += delta * travelSpeed;
+				if (bodyOffset > endOffset)
+				{
+					GenBodyPosition();
+					waitTimer = (float) rand.NextDouble() * (waitHigh - waitLow) + waitLow;
+				}
+			}
+			else
+			{
+				waitTimer -= delta;
 			}
 		}
 		else
 		{
-			waitTimer -= delta;
+			deathTimer += delta;
+			if (deathTimer >= 4)
+				inPlay = false;
 		}
 
 		TickBodies(delta);
@@ -202,12 +221,29 @@ public class Intestines : Boss
 			// Hide body
 			removedBody.Position = new Vector2(-100, -100);
 
-			// Add bumps for remaining bodies
-			for (int i = index; i < bodies.Count; i++)
+			// Add bumps for remaining bodies, unless it's the head
+			if (index == 0)
 			{
-				bodies[i].offsetBump += bodySpacing;
-				bodies[i].index -= 1;
+				bodyOffset -= bodySpacing;
+				for (int i = 0; i < bodies.Count; i++)
+				{
+					bodies[i].index -= 1;
+				}
 			}
+			else
+			{
+				for (int i = index; i < bodies.Count; i++)
+				{
+					bodies[i].offsetBump += bodySpacing;
+					bodies[i].index -= 1;
+				}
+			}
+		}
+
+		if (bodies.Count == 0)
+		{
+			currentState = IntestinesState.dead;
+			runDeath = true;
 		}
 	}
 

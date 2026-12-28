@@ -9,16 +9,19 @@ public enum Upgrade
     Pierce, // Pierce through more enemies
     Reload, // Increases reload amount
     Shotgun, // Swaps to having a shotgun
+    ShotgunBullets, // Increases number of bullets
     Lifesteal, // Gets health back every x kills
 }
 
 public struct UpgradeRequirement
 {
     public bool unique;
+    public Upgrade[] prereqs;
 
-    public UpgradeRequirement(bool inUnique)
+    public UpgradeRequirement(bool inUnique, Upgrade[] inPrereqs = null)
     {
         unique = inUnique;
+        prereqs = inPrereqs == null ? new Upgrade[]{} : inPrereqs;
     }
 }
 
@@ -33,6 +36,7 @@ public class UpgradeData
         [Upgrade.Pierce] = ("Pierce", "Bullets pierce through one additional enemy"),
         [Upgrade.Reload] = ("Reload", "Reload 50% more bullets, rounded up"),
         [Upgrade.Shotgun] = ("Shotgun", "Swaps to a shotgun shooting multiple bullets"),
+        [Upgrade.ShotgunBullets] = ("ShotgunBullets", "Increases number of shotgun bullets"),
         [Upgrade.Lifesteal] = ("Lifesteal", "Restore 1 hp every 8 kills"),
     };
 
@@ -45,9 +49,10 @@ public class UpgradeData
         [Upgrade.Pierce] = new UpgradeRequirement(true),  
         [Upgrade.Reload] = new UpgradeRequirement(false),  
         [Upgrade.Shotgun] = new UpgradeRequirement(true),  
+        [Upgrade.ShotgunBullets] = new UpgradeRequirement(false, new Upgrade[]{Upgrade.Shotgun}),
         [Upgrade.Lifesteal] = new UpgradeRequirement(true),
     };
-
+    
     public static (string name, string description) GetData(Upgrade upgrade)
     {
         if (Data.ContainsKey(upgrade))
@@ -67,6 +72,11 @@ public class UpgradeData
             if (requirement.unique && tracker.HasUpgrade(upgrade))
             {
                 return false;
+            }
+            foreach (Upgrade prereq in requirement.prereqs)
+            {
+                if (!tracker.HasUpgrade(prereq))
+                    return false;
             }
 
             return true;

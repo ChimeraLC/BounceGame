@@ -6,8 +6,8 @@ public abstract class Enemy : Node2D, HitboxOwner
 {
     // In play
     private bool isAlive = true;
-    private bool runDeath = false; // So death calculations all run at the end of frame
-    private bool inPlay = true;
+    protected bool runDeath = false; // So death calculations all run at the end of frame
+    protected bool inPlay = true;
     protected float health = 5;
 
 
@@ -21,6 +21,8 @@ public abstract class Enemy : Node2D, HitboxOwner
 
     // Other info
     public bool blocksBullets {get; protected set;} = true; // If bullets pierce or not
+
+    protected virtual bool IsBoss() { return false; }
 
     public virtual void Tick(float delta)
     {
@@ -57,6 +59,9 @@ public abstract class Enemy : Node2D, HitboxOwner
         // TODO: Should be handled by enemy manager spawning code
         enemyManager = GameManager.Instance.enemyManager;
         enemyManager.RegisterEnemy(this);        
+
+        if (IsBoss())
+            EnemyManager.BossActive = true;
     }
 
     public bool InPlay() { return inPlay; }
@@ -126,5 +131,8 @@ public abstract class Enemy : Node2D, HitboxOwner
         }
 
         CollisionManager.RemoveHitbox(GetHitbox());
+
+        if (IsBoss())
+            EnemyManager.BossActive = false;
     }
 }

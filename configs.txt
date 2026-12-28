@@ -1,1 +1,2 @@
 DrawUnitHitboxes 1
+EnableScreenShader 0

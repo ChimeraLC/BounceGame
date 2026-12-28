@@ -34,7 +34,10 @@ public partial class GameManager : Node
         CurrentFrame = 0;
         gameTime = 0;
 
-        WorldRoot = GetTree().Root.GetNode<Node2D>("World");
+        // TODO: Clean this up
+        WorldRoot = GetTree().Root.GetNode<Node2D>("World/ViewportContainer/Viewport/WorldRoot");
+
+        SetupScreenShader();
         
         // Create collision manager
         Logger.Log("Creating Collsion Manager", LogLevel.info);
@@ -181,6 +184,21 @@ public partial class GameManager : Node
 
                 content = fileReader.GetLine();
             }
+        }
+    }
+
+    private void SetupScreenShader()
+    {
+        ViewportContainer viewCont = GetTree().Root.GetNode<ViewportContainer>("World/ViewportContainer");
+        if (DebugManager.CheckFlag(DebugFlag.EnableScreenShader))
+        {
+            Viewport view = GetTree().Root.GetNode<Viewport>("World/ViewportContainer/Viewport");
+            ShaderMaterial shaderMat = viewCont.Material as ShaderMaterial;
+            shaderMat.SetShaderParam("ViewportContainer", view.GetTexture());
+        }
+        else
+        {
+            viewCont.Material = null;   
         }
     }
 }
