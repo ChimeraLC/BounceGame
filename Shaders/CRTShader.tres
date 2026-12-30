@@ -1,0 +1,44 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=2]
+
+[sub_resource type="Shader" id=1]
+code = "shader_type canvas_item;
+
+uniform float scanStrength : hint_range(0.0, 1.0) = 0.15;
+uniform float scanCount = 90.0;
+uniform float vigRadius : hint_range(0.0, 1.0) = 1;
+uniform float vigSoftness : hint_range(0.0, 1.0) = 0.7;
+uniform vec3 vigColor = vec3(0.0, 0.0, 0.0);
+
+uniform float brightness : hint_range(0.5, 2.0) = 1.15;
+
+uniform float enabled = 1.f;
+const float pi = 3.14159;
+
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV);
+	if (enabled == 1.f)
+	{
+		float proximity = 0.5 * cos(UV.y * scanCount * 2.0 * pi);
+		vec3 col = tex.rgb * (1.0 - scanStrength * proximity);
+
+		float vignette = smoothstep(vigRadius, vigRadius - vigSoftness, length(UV - 0.5));
+		col = vigColor + (col - vigColor) * vignette;
+		COLOR = vec4(col * brightness, tex.a) * COLOR;
+	}
+	else
+	{
+		COLOR = tex.rgba;
+	}
+}
+
+"
+
+[resource]
+shader = SubResource( 1 )
+shader_param/scanStrength = 0.15
+shader_param/scanCount = 90.0
+shader_param/vigRadius = 1.0
+shader_param/vigSoftness = 0.7
+shader_param/vigColor = Vector3( 0, 0, 0 )
+shader_param/brightness = 1.15
+shader_param/enabled = 1.0

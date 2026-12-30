@@ -7,7 +7,8 @@ using Godot;
 public enum DebugFlag
 {
     DrawUnitHitboxes,
-    EnableScreenShader
+    EnableScreenShader,
+    EnableWaveSpawning,
 }
 
 public partial class DebugManager: Control

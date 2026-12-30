@@ -23,16 +23,7 @@ public class Pistol : Gun
         }
 
         // Deal damage
-        float hitDist = GetShotEnd(firingPlayer, firingPlayer.Position, aimDirection);
-
-        CollisionManager.ForEachHitboxRayhit(firingPlayer.Position, aimDirection, HitboxOwnerType.Enemy,
-            (distance, hitboxOwner) =>
-        {
-            if (distance <= hitDist && hitboxOwner is Enemy hitEnemy )
-            {
-                hitEnemy.TakeDamage(1.0f * firingPlayer.GetDamageModifier());
-            }
-        });
+        FireBullet(firingPlayer, aimDirection);
     }
 
     public override void DisplayAmmo(Control owner, Vector2 centerPosition)

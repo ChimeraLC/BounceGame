@@ -44,12 +44,17 @@ public abstract class Enemy : Node2D, HitboxOwner
 
     protected virtual void TickHurt(float delta)
     {
+        if (hurtTimer > 0 && hurtTimer - delta <= 0)
+            EnableHitflash(false);
+
         hurtTimer = Mathf.Max(0, hurtTimer - delta);
         if (!isAlive && hurtTimer <= 0)
         {
             inPlay = false;
         }
     }
+
+    protected virtual void EnableHitflash(bool enabled) {}
 
     public override void _Ready()
     {
@@ -73,20 +78,21 @@ public abstract class Enemy : Node2D, HitboxOwner
         if (health > 0)
         {
             health -= damage;
+            hurtTimer = 0.1f;
+            EnableHitflash(true);
             if (health <= 0)
             {
                 isAlive = false;
-                hurtTimer = 0.2f;
                 runDeath = true;
+                hurtTimer = 0.4f;
             }
-            else if (!continuousDamage)
-                hurtTimer = 0.2f;
 
             OnTakeDamage( damage, damageType );
         }
         else
         {
-            Logger.Log("Enemy took damage while health < 0", LogLevel.error);
+            // Shotgun can multi-hit, meaning this is no longer always an error
+            // Logger.Log("Enemy took damage while health < 0", LogLevel.error);
         }
     }
 
@@ -120,7 +126,8 @@ public abstract class Enemy : Node2D, HitboxOwner
     // Spawning behavior
 
     // Gets position enemy should be placed at by enemy manager
-    public virtual Vector2 GetSpawnpoint() { return GlobalPosition; }
+    public virtual Vector2 
+    GetSpawnpoint() { return GlobalPosition; }
 
     // Private stuff?
     protected virtual void OnDeath()
@@ -134,5 +141,8 @@ public abstract class Enemy : Node2D, HitboxOwner
 
         if (IsBoss())
             EnemyManager.BossActive = false;
+
+        // TODO: Move this into individual enemy code
+        ParticleLayer.RequestBigHitParticle(GlobalPosition);
     }
 }

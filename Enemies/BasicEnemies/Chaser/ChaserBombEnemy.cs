@@ -15,12 +15,16 @@ public class ChaserBombEnemy : ChaserEnemy
         explosionDisplay = GetNode<Node2D>("ExplosionDisplay");
         explosionDisplay.Scale = new Vector2(triggerRadius, triggerRadius);
         explosionDisplay.Modulate = new Color(1, 1, 1, 0.3f);
+        explosionDisplay.Visible = false;
     }
 
     protected override void TickMainPlayer(float delta)
     {
         switch (state)
         {
+        case ChaserState.Warning: // Display spawn location
+            TickWarning(delta);
+            break;
         case ChaserState.Spawning: // Pop out of the wall
             TickSpawning(delta);
             break;
@@ -32,6 +36,19 @@ public class ChaserBombEnemy : ChaserEnemy
             break;
         }
     }
+    
+    protected override void TickWarning(float delta)
+    {
+        warnTimer += delta;
+        warningIndicator.Visible = warnTimer % 0.3 > 0.15;
+        if (warnTimer >= 2.1)
+        {
+            state = ChaserState.Spawning;
+            warningIndicator.Visible = false;
+            explosionDisplay.Visible = true;
+        }
+    }
+
     protected override  void TickChasing(float delta)
     {
         if (Player.Instance != null)

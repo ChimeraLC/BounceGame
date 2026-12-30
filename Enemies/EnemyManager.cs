@@ -74,7 +74,6 @@ public class EnemyManager
     };
 
     // MARK: Wave Spawning
-    public static bool SpawningEnabled = true;
     int waveCount = 1;
     private int intensity = 5;
     private int intensityRamping = 4;
@@ -125,7 +124,7 @@ public class EnemyManager
 
     private void TickSpawning(float delta)
     {
-        if (SpawningEnabled)
+        if (DebugManager.CheckFlag(DebugFlag.EnableWaveSpawning))
         {
             timeSinceLastWave += delta;
             if (ShouldSpawn())

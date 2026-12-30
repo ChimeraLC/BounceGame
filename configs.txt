@@ -1,2 +1,3 @@
 DrawUnitHitboxes 1
-EnableScreenShader 0
+EnableScreenShader 1
+EnableWaveSpawning 0

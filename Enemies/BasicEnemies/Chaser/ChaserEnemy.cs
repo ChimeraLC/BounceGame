@@ -6,10 +6,13 @@ public class ChaserEnemy : Enemy
     protected enum ChaserState
     {
         None,
+        Warning,
         Spawning,
         Chasing,
         Exploding,
     }
+
+    protected Node2D warningIndicator;
 
     // TODO: Maybe needs a polygon hitbox of some sort?
     CircleHitbox hitbox;
@@ -18,9 +21,11 @@ public class ChaserEnemy : Enemy
     protected float turnSpeed = Mathf.Pi / 3;
     protected float facingAngle = 0;
     protected Vector2 spawnPoint;
+    protected FieldEdge spawnEdge;
     protected Vector2 spawnDirection;
-    protected ChaserState state = ChaserState.Spawning;
+    protected ChaserState state = ChaserState.Warning;
     protected float spawnTimer = 0;
+    protected float warnTimer = 0;
 
     public override void _Ready()
     {
@@ -29,11 +34,20 @@ public class ChaserEnemy : Enemy
         hitbox = new CircleHitbox(this, Position, 12);
 
         health = 3;
+
+        Modulate = Consts.colorEnemy;
+
+        warningIndicator = GetNode<Node2D>("Warning");
+        warningIndicator.GlobalPosition = GlobalPosition + Utils.GetEdgeNormal(spawnEdge) * 80;
+    }
+
+    protected override void EnableHitflash(bool enabled)
+    {
+        Modulate = enabled ? Consts.colorLight : Consts.colorEnemy;
     }
 
     public override Vector2 GetSpawnpoint()
     {
-        FieldEdge spawnEdge;
         (spawnPoint, spawnEdge) = Utils.GenerateRandomEdgepoint(32, -40, FieldEdge.Left | FieldEdge.Right);
 
         facingAngle = spawnEdge == FieldEdge.Left ? 0 : Mathf.Pi;
@@ -49,12 +63,26 @@ public class ChaserEnemy : Enemy
     {
         switch (state)
         {
+        case ChaserState.Warning: // Display spawn location
+            TickWarning(delta);
+            break;
         case ChaserState.Spawning: // Pop out of the wall
             TickSpawning(delta);
             break;
         case ChaserState.Chasing:
             TickChasing(delta);
             break;
+        }
+    }
+
+    protected virtual void TickWarning(float delta)
+    {
+        warnTimer += delta;
+        warningIndicator.Visible = warnTimer % 0.3 > 0.15;
+        if (warnTimer >= 2.1)
+        {
+            state = ChaserState.Spawning;
+            warningIndicator.Visible = false;
         }
     }
 

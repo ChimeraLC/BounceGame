@@ -28,13 +28,7 @@ public class Shotgun : Gun
         // Deal damage
         foreach (Vector2 direction in GetShotgunDirections(aimDirection))
         {
-            (_, HitboxOwner hitOwner) = CollisionManager.GetFirstHitboxRayhit(
-                firingPlayer.Position, direction, HitboxOwnerType.Enemy
-            );
-            if (hitOwner is Enemy hitEnemy)
-            {
-                hitEnemy.TakeDamage(1.0f * firingPlayer.GetDamageModifier());
-            }
+            FireBullet(firingPlayer, direction);
         }
     }
 

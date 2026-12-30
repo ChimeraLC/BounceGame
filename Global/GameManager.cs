@@ -14,10 +14,13 @@ public partial class GameManager : Node
     public static bool mouseK { get; private set; }
 
     private CollisionManager collisionManager;
+    private LatentManager latentManager;
     public EnemyManager enemyManager;
     public static int CurrentFrame;
     public static Node2D WorldRoot;
     private float gameTime;
+
+    private float lastTimeDilation;
 
     public override void _Ready()
     {
@@ -45,6 +48,9 @@ public partial class GameManager : Node
 
         Logger.Log("Creating Enemy Manager", LogLevel.info);
         enemyManager = new EnemyManager();
+
+        Logger.Log("Creating Latent Manager", LogLevel.info);
+        latentManager = new LatentManager();
 
 #if DEBUG
         enemyManager.VerifyData();
@@ -95,6 +101,10 @@ public partial class GameManager : Node
         if (Player.Instance != null)
             baseDilation *= Player.Instance.GetTimeDilation();
 
+        if (baseDilation != lastTimeDilation)
+            ParticleLayer.UpdateParticleTick(baseDilation);
+        lastTimeDilation = baseDilation;
+
         return baseDilation;
     }
 
@@ -108,6 +118,9 @@ public partial class GameManager : Node
     {
         if (Player.Instance != null)
             Player.Instance.Tick(delta);
+
+        if (ParticleLayer.Instance != null)
+            ParticleLayer.Instance.Tick(delta);
 
         enemyManager.Tick(delta);
     }
@@ -149,6 +162,9 @@ public partial class GameManager : Node
     {
         paused = isPaused;
         DebugManager.DebugStringCenter(paused ? "PAUSED" : ""); 
+
+        // Update particle speed
+        ParticleLayer.UpdateParticleTick(isPaused ? 0 : lastTimeDilation);
     }
 
     private static void SetupDebugConfigs()
@@ -190,15 +206,7 @@ public partial class GameManager : Node
     private void SetupScreenShader()
     {
         ViewportContainer viewCont = GetTree().Root.GetNode<ViewportContainer>("World/ViewportContainer");
-        if (DebugManager.CheckFlag(DebugFlag.EnableScreenShader))
-        {
-            Viewport view = GetTree().Root.GetNode<Viewport>("World/ViewportContainer/Viewport");
-            ShaderMaterial shaderMat = viewCont.Material as ShaderMaterial;
-            shaderMat.SetShaderParam("ViewportContainer", view.GetTexture());
-        }
-        else
-        {
-            viewCont.Material = null;   
-        }
+        ShaderMaterial shaderMat = viewCont.Material as ShaderMaterial;
+        shaderMat.SetShaderParam("enabled", DebugManager.GetFlag(DebugFlag.EnableScreenShader));
     }
 }

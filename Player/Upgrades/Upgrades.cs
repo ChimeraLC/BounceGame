@@ -33,7 +33,7 @@ public class UpgradeData
         [Upgrade.DamageUp] = ("Damage Up", "Increases damage by 1"),
         [Upgrade.JetControls] = ("Jet Controls", "Use A and D to control in-air movement slightly"),
         [Upgrade.TimeSlow] = ("Time Slow", "Hold RMB to slow down time"),
-        [Upgrade.Pierce] = ("Pierce", "Bullets pierce through one additional enemy"),
+        [Upgrade.Pierce] = ("Pierce", "Bullets pierce through enemies"),
         [Upgrade.Reload] = ("Reload", "Reload 50% more bullets, rounded up"),
         [Upgrade.Shotgun] = ("Shotgun", "Swaps to a shotgun shooting multiple bullets"),
         [Upgrade.ShotgunBullets] = ("ShotgunBullets", "Increases number of shotgun bullets"),

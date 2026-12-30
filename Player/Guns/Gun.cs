@@ -45,6 +45,26 @@ public abstract class Gun
         remainingAmmo = Mathf.Min(remainingAmmo + reloadAmount, maxAmmo);
     }
 
+    protected virtual void FireBullet( Player firingPlayer, Vector2 aimDirection )
+    {
+        (float hitDist, bool hitWall) = GetShotEnd(firingPlayer, firingPlayer.Position, aimDirection);
+
+        ParticleLayer.DrawGunTracer(firingPlayer.Position, firingPlayer.Position + hitDist * aimDirection);
+
+        CollisionManager.ForEachHitboxRayhit(firingPlayer.Position, aimDirection, HitboxOwnerType.Enemy,
+            (distance, hitboxOwner) =>
+        {
+            if (distance <= hitDist && hitboxOwner is Enemy hitEnemy )
+            {
+                ParticleLayer.RequestHitParticle(firingPlayer.Position + aimDirection * distance);
+                hitEnemy.TakeDamage(1.0f * firingPlayer.GetDamageModifier());
+            }
+        });
+
+        if (hitWall)
+            ParticleLayer.RequestHitParticle(firingPlayer.Position + aimDirection * hitDist);
+    }
+
     public virtual void TickGunPassive( float delta )
     {
         reloadTime = Mathf.Max(0, reloadTime - delta / 2);
@@ -65,8 +85,8 @@ public abstract class Gun
         return true;
     }
 
-    // Gets endpoint of fired shot
-    protected virtual float GetShotEnd(Player player, Vector2 position, Vector2 aimDirection)
+    // Gets endpoint of fired shot; true if it hit a wall
+    protected virtual (float dist, bool hitWall) GetShotEnd(Player player, Vector2 position, Vector2 aimDirection)
     {
         (float firstHit, _) = CollisionManager.GetFirstCollisionRayhit(position, aimDirection);
 
@@ -74,16 +94,16 @@ public abstract class Gun
         {
             (float secondHit, _) = CollisionManager.GetFirstHitboxRayhit(position, aimDirection, HitboxOwnerType.Enemy, BulletBlocking);
             if (secondHit >= 0)
-                firstHit = Mathf.Min(firstHit, secondHit);
+                return (secondHit, false);
         }
 
-        return firstHit;
+        return (firstHit, true);
     }
 
     protected virtual void DrawPreviewLine( Player player, Vector2 position, Vector2 aimDirection)
     {
-        float shotEnd = GetShotEnd(player, position, aimDirection);
-        player.DrawLine(Vector2.Zero, aimDirection * shotEnd, Consts.colorLight, 4);        
+        float shotEnd = GetShotEnd(player, position, aimDirection).dist;
+        player.DrawLine(Vector2.Zero, aimDirection * shotEnd, Consts.colorLight, 2);        
     }
 
     public virtual void DisplayAmmo( Control owner, Vector2 centerPosition ) {}
