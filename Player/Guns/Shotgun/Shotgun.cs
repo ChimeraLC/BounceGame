@@ -8,7 +8,7 @@ public class Shotgun : Gun
     public Shotgun()
     {
         remainingAmmo = 2;
-        maxAmmo = 2;
+        maxAmmoBase = 2;
         ammoReload = 1;
     }
 
@@ -67,14 +67,16 @@ public class Shotgun : Gun
         return returnVector;
     }
 
+    private Vector2 bulletSize = new Vector2(30, 60);
+
     public override void DisplayAmmo(Control owner, Vector2 centerPosition)
     {
         for (int i = 0; i < remainingAmmo; i++)
         {
-            float angle = i * Mathf.Pi;
-            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 30;
+            float angle = i * 2 * Mathf.Pi / GetMaxAmmo();
+            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 20;
 
-            owner.DrawRect(new Rect2(centerPosition + offset, new Vector2(40, 80)), Consts.colorDark);
+            owner.DrawRect(new Rect2(centerPosition + offset - bulletSize / 2, bulletSize), Consts.colorDark);
         }
     }
 }

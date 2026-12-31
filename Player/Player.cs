@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 public class Player : Node2D, HitboxOwner
 {
-    public static Player Instance {get; private set;}
+    public static Player Instance;
     // Health
     private const int MaxHealth = 3;
     private int health = MaxHealth;
@@ -159,6 +159,8 @@ public class Player : Node2D, HitboxOwner
     {
         float baseModifier = 1;
         baseModifier += upgradeTracker.GetUpgradeCount(Upgrade.DamageUp) * 0.25f; // Each damageup gives +25% damage
+
+        baseModifier *= upgradeTracker.HasUpgrade(Upgrade.Shotgun) ? 1.5f : 1; // Shotgun does more damage
 
         return baseModifier;
     }
@@ -388,6 +390,15 @@ public class Player : Node2D, HitboxOwner
 
     public void Heal(int healAmount) { health = Mathf.Min(MaxHealth, health + healAmount); OnHealthUpdate(); }
 
+    // Reactivates, full heals, and reloads gun
+    public void Revive()
+    {
+        Heal(1000);
+        currentGun.FullReload(this);
+        hitTimer = InvulTimer;
+        Visible = true;
+    }
+
     public void TakeDamage(int damage)
     {
         if (hitTimer <= 0)
@@ -395,6 +406,20 @@ public class Player : Node2D, HitboxOwner
             hitTimer = InvulTimer;
             health -= damage;
             OnHealthUpdate();
+
+            // Losing the game
+            if (health <= 0)
+            {
+                GameManager.GameOver();
+                Visible = false;
+                ParticleLayer.RequestSpecificHitParticle(Position, 0.3f);
+                ParticleLayer.RequestScreenshake(1f);
+            }
+            else
+            {
+                ParticleLayer.RequestSpecificHitParticle(Position, 0.15f);
+                ParticleLayer.RequestScreenshake(0.5f * (1 + damage));
+            }
         }
     }
 
@@ -412,6 +437,12 @@ public class Player : Node2D, HitboxOwner
             EnemyManager.RequestEnemy(EnemyType.UpgradeOrb);
         }
         OnXPUpdate();
+    }
+
+    // Gives xp equal to one level
+    public void LevelUp()
+    {
+        AddXP(levelXp);
     }
 
     private void OnHealthUpdate()

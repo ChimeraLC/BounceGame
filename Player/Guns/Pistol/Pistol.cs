@@ -7,7 +7,7 @@ public class Pistol : Gun
     {
         remainingAmmo = 6;
         ammoReload = 2;
-        maxAmmo = 6;
+        maxAmmoBase = 6;
     }
     public override string GetName() { return "Revolver"; }
 
@@ -26,14 +26,16 @@ public class Pistol : Gun
         FireBullet(firingPlayer, aimDirection);
     }
 
+    private Vector2 bulletSize = new Vector2(16, 16);
+
     public override void DisplayAmmo(Control owner, Vector2 centerPosition)
     {
         for (int i = 0; i < remainingAmmo; i++)
         {
-            float angle = i * Mathf.Pi / 3;
+            float angle = i * 2 * Mathf.Pi / GetMaxAmmo() - Mathf.Pi / 2 ;
             Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 30;
 
-            owner.DrawRect(new Rect2(centerPosition + offset, new Vector2(15, 15)), Consts.colorDark);
+            owner.DrawRect(new Rect2(centerPosition + offset - bulletSize / 2, bulletSize), Consts.colorDark);
         }
     }
 }

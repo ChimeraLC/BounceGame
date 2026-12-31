@@ -92,6 +92,32 @@ public partial class DebugManager: Control
             case "heal":
                 Player.Instance.Heal(1000);
             break;
+            case "takedamage":
+                Player.Instance.TakeDamage(1);
+            break;
+            case "suicide":
+                Player.Instance.TakeDamage(1000);
+            break;
+            case "givexp":
+                if (parsed.Length > 1)
+                {
+                    if (int.TryParse(parsed[1], out int result) && result >= 0)
+                    {
+                        Player.Instance.AddXP(result);
+                    }
+                    else
+                    {
+                        Logger.Log($"{parsed[1]} not a valid xp amount", LogLevel.warn);
+                    }
+                }
+                else
+                {
+                    Player.Instance.LevelUp();
+                }
+            break;
+            case "resetgame":
+                GameManager.Instance.Reset();
+            break;
             default:
                 Logger.Log($"No command {parsed[0]}", LogLevel.warn);
             break;

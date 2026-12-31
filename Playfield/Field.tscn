@@ -9,21 +9,23 @@ script = ExtResource( 1 )
 [node name="Bottom" type="Polygon2D" parent="."]
 position = Vector2( 0, 520 )
 color = Color( 0.72549, 0.72549, 0.72549, 1 )
-polygon = PoolVector2Array( 0, 0, 1024, 0, 1024, 80, 0, 80 )
+polygon = PoolVector2Array( 0, 0, 1024, 0, 1024, 100, 0, 100 )
 script = ExtResource( 2 )
 
 [node name="Right" type="Polygon2D" parent="."]
-position = Vector2( 904, 0 )
+position = Vector2( 904, -20 )
 color = Color( 0.72549, 0.72549, 0.72549, 1 )
-polygon = PoolVector2Array( 0, 0, 120, 0, 120, 600, 0, 600 )
+polygon = PoolVector2Array( 0, 0, 140, 0, 140, 640, 0, 640 )
 script = ExtResource( 2 )
 
 [node name="Left" type="Polygon2D" parent="."]
+position = Vector2( -20, -20 )
 color = Color( 0.72549, 0.72549, 0.72549, 1 )
-polygon = PoolVector2Array( 0, 0, 120, 0, 120, 600, 0, 600 )
+polygon = PoolVector2Array( 0, 0, 140, 0, 140, 640, 0, 640 )
 script = ExtResource( 2 )
 
 [node name="Background" type="Polygon2D" parent="."]
+position = Vector2( -20, -20 )
 z_index = -100
 color = Color( 0.109804, 0.109804, 0.109804, 1 )
-polygon = PoolVector2Array( 0, 0, 1024, 0, 1024, 600, 0, 600 )
+polygon = PoolVector2Array( 0, 0, 1064, 0, 1064, 640, 0, 640 )

@@ -24,6 +24,7 @@ public static class Consts
     public static int FieldRight = 904;
     public static int FieldTop = 0;
     public static int FieldBottom = 520;
+    public static Vector2 ammoCenter = new Vector2(964, 80);
 
     // Colors
     public static Color colorInvis = new Color(1, 1, 1, 0);
@@ -31,13 +32,14 @@ public static class Consts
     public static Color colorDark = Color.Color8(28, 28, 28);
     public static Color colorDanger = Color.Color8(90, 22, 22);
     public static Color colorEnemy = Color.Color8(178, 26, 26);
+    public static Color colorXP = Color.Color8(91, 110, 225);
 
     public static Dictionary<ColorType, Color> colorMap = new Dictionary<ColorType, Color>
     {
         {ColorType.Light, colorLight},
         {ColorType.Dark, colorDark},
         {ColorType.Danger, colorDanger},
-        {ColorType.Enemy, colorEnemy}  
+        {ColorType.Enemy, colorEnemy}
     };
 
     public static Color GetColor(ColorType colorType)

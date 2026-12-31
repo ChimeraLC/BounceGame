@@ -7,14 +7,16 @@ public class MainUI : Control
     private float centerLabelFade = 0;
     private ColorRect healthDisplay;
     private ColorRect xpDisplay;
+    private const float hpWidth = 248;
     public override void _Ready()
     {
         GameManager.RegisterUIInstance(this);
     
-        healthDisplay = GetNode<ColorRect>("HealthDisplay");
-        healthDisplay.Color = Consts.GetColor(ColorType.Dark);
+        healthDisplay = GetNode<ColorRect>("HealthContainer/HealthDisplay");
+        healthDisplay.Color = Consts.colorDanger;
 
-        xpDisplay = GetNode<ColorRect>("XPDisplay");
+        xpDisplay = GetNode<ColorRect>("HealthContainer/XPDisplay");
+        xpDisplay.Color = Consts.colorXP;
         
         centerLabel = GetNode<Label>("CenterLabel");
 
@@ -23,12 +25,12 @@ public class MainUI : Control
 
     public void UpdateHealth(float healthPercentage)
     {
-        healthDisplay.RectSize = new Vector2(healthPercentage * 200, 25);
+        healthDisplay.RectSize = new Vector2(healthPercentage * hpWidth, 32);
     }
 
     public void UpdateXP(float xpPercentage)
     {
-        xpDisplay.RectSize = new Vector2(xpPercentage * 200, 10);
+        xpDisplay.RectSize = new Vector2(xpPercentage * hpWidth, 8);
     }
 
     public override void _Process(float delta)
@@ -45,7 +47,8 @@ public class MainUI : Control
 
     public override void _Draw()
     {
-        Player.Instance.GetCurrentGun().DisplayAmmo( this, new Vector2(950, 80));
+        if (Player.Instance != null)
+            Player.Instance.GetCurrentGun().DisplayAmmo( this, Consts.ammoCenter);
     }
 
     public void DisplayCenterText(string text, float duration = 5)

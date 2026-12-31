@@ -16,6 +16,8 @@ public class ChaserBombEnemy : ChaserEnemy
         explosionDisplay.Scale = new Vector2(triggerRadius, triggerRadius);
         explosionDisplay.Modulate = new Color(1, 1, 1, 0.3f);
         explosionDisplay.Visible = false;
+
+        health = 2;
     }
 
     protected override void TickMainPlayer(float delta)

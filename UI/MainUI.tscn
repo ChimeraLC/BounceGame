@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=2]
+[gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://UI/MainUI.cs" type="Script" id=1]
 [ext_resource path="res://UI/Roboto-Black.ttf" type="DynamicFontData" id=2]
 [ext_resource path="res://Player/Upgrades/UpgradeContainer.tscn" type="PackedScene" id=3]
+[ext_resource path="res://UI/HealthContainer.png" type="Texture" id=4]
 
 [sub_resource type="DynamicFont" id=1]
 size = 64
@@ -12,24 +13,6 @@ font_data = ExtResource( 2 )
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource( 1 )
-
-[node name="HealthDisplay" type="ColorRect" parent="."]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 40.0
-margin_top = -50.0
-margin_right = 240.0
-margin_bottom = -25.0
-color = Color( 0, 0, 0, 1 )
-
-[node name="XPDisplay" type="ColorRect" parent="."]
-anchor_top = 1.0
-anchor_bottom = 1.0
-margin_left = 40.0
-margin_top = -25.0
-margin_right = 240.0
-margin_bottom = -15.0
-color = Color( 0.0196078, 0.137255, 0.756863, 1 )
 
 [node name="CenterLabel" type="Label" parent="."]
 anchor_left = 0.5
@@ -46,3 +29,40 @@ align = 1
 valign = 1
 
 [node name="UpgradeContainer" parent="." instance=ExtResource( 3 )]
+
+[node name="HealthContainer" type="Control" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+
+[node name="Container" type="Sprite" parent="HealthContainer"]
+position = Vector2( 248, -65 )
+texture = ExtResource( 4 )
+
+[node name="HealthBack" type="ColorRect" parent="HealthContainer"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+margin_left = 124.0
+margin_top = -61.0
+margin_right = 372.0
+margin_bottom = -17.0
+rect_pivot_offset = Vector2( -258, -116 )
+color = Color( 0.109804, 0.109804, 0.109804, 1 )
+
+[node name="HealthDisplay" type="ColorRect" parent="HealthContainer"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+margin_left = 124.0
+margin_top = -61.0
+margin_right = 372.0
+margin_bottom = -29.0
+rect_pivot_offset = Vector2( -258, -116 )
+color = Color( 0.72549, 0.72549, 0.72549, 1 )
+
+[node name="XPDisplay" type="ColorRect" parent="HealthContainer"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+margin_left = 124.0
+margin_top = -25.0
+margin_right = 372.0
+margin_bottom = -17.0
+color = Color( 0.356863, 0.431373, 0.882353, 1 )

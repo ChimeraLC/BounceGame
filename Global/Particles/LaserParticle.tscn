@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://Global/Particles/SquareParticle.png" type="Texture" id=1]
+
+[node name="LaserParticle" type="CPUParticles2D"]
+lifetime = 0.8
+randomness = 0.23
+lifetime_randomness = 0.26
+local_coords = false
+texture = ExtResource( 1 )
+emission_shape = 1
+emission_sphere_radius = 3.0
+direction = Vector2( 0, -1 )
+spread = 180.0
+initial_velocity = 150.0
+initial_velocity_random = 0.39
+scale_amount = 0.08

@@ -31,6 +31,7 @@ margin_bottom = 100.0
 scroll_active = false
 
 [node name="RightTopLabel" type="RichTextLabel" parent="."]
+visible = false
 anchor_left = 1.0
 anchor_right = 1.0
 margin_left = -105.0

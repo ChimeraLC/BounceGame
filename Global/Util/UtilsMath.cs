@@ -112,6 +112,6 @@ public static partial class Utils
 
     public static float RandRange(float low, float high)
     {
-        return rand.Next()  % (high - low) + low;
+        return (float) rand.NextDouble() * (high - low) + low;
     }
 }

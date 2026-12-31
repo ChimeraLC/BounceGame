@@ -10,7 +10,7 @@ public abstract class Gun
 {
     protected int remainingAmmo;
     protected float reloadTime;
-    protected int maxAmmo = 6;
+    protected int maxAmmoBase = 6;
     protected int ammoReload = 2;
 
     public bool heldWeapon {protected set; get; }
@@ -37,13 +37,20 @@ public abstract class Gun
         }
     }
 
+    public virtual int GetMaxAmmo()
+    {
+        return (int) (maxAmmoBase * (UpgradeTracker.StaticHasUpgrade(Upgrade.MoreAmmo) ? 1.5f : 1));
+    }
+
     public virtual void Reload(Player player)
     {
-        int reloadAmount = ammoReload * (1 + 
-        (int) Math.Ceiling(player.upgradeTracker.GetUpgradeCount(Upgrade.Reload) * 0.5f));
+        int reloadAmount = (int) Math.Ceiling(ammoReload * (1f + 
+        player.upgradeTracker.GetUpgradeCount(Upgrade.Reload) * 0.5f));
 
-        remainingAmmo = Mathf.Min(remainingAmmo + reloadAmount, maxAmmo);
+        remainingAmmo = Mathf.Min(remainingAmmo + reloadAmount, GetMaxAmmo());
     }
+
+    public virtual void FullReload(Player player) { remainingAmmo = GetMaxAmmo(); }
 
     protected virtual void FireBullet( Player firingPlayer, Vector2 aimDirection )
     {
@@ -92,7 +99,7 @@ public abstract class Gun
 
         if (!player.upgradeTracker.HasUpgrade(Upgrade.Pierce))
         {
-            (float secondHit, _) = CollisionManager.GetFirstHitboxRayhit(position, aimDirection, HitboxOwnerType.Enemy, BulletBlocking);
+            (float secondHit, _, _) = CollisionManager.GetFirstHitboxRayhit(position, aimDirection, HitboxOwnerType.Enemy, BulletBlocking);
             if (secondHit >= 0)
                 return (secondHit, false);
         }
@@ -100,10 +107,10 @@ public abstract class Gun
         return (firstHit, true);
     }
 
-    protected virtual void DrawPreviewLine( Player player, Vector2 position, Vector2 aimDirection)
+    protected virtual void DrawPreviewLine( Player player, Vector2 position, Vector2 aimDirection, int width = 2)
     {
         float shotEnd = GetShotEnd(player, position, aimDirection).dist;
-        player.DrawLine(Vector2.Zero, aimDirection * shotEnd, Consts.colorLight, 2);        
+        player.DrawLine(Vector2.Zero, aimDirection * shotEnd, Consts.colorLight, width);        
     }
 
     public virtual void DisplayAmmo( Control owner, Vector2 centerPosition ) {}

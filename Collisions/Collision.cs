@@ -52,11 +52,12 @@ public partial class CollisionManager
     }
 
     public delegate bool OwnerTest(HitboxOwner owner);
-    public static (float, HitboxOwner) GetFirstHitboxRayhit(Vector2 start, Vector2 direction, 
+    public static (float, HitboxOwner, Hitbox) GetFirstHitboxRayhit(Vector2 start, Vector2 direction, 
         HitboxOwnerType queryType = HitboxOwnerType.Any, OwnerTest testDelegate = null)
     {
         float firstHit = -1;
         HitboxOwner hitOwner = null;
+        Hitbox retHitbox = null;
 
         float potentialHit;
         HitboxOwner potentialOwner;
@@ -78,11 +79,12 @@ public partial class CollisionManager
                 (testDelegate == null || testDelegate(potentialOwner)))
             {
                 firstHit = potentialHit;
+                retHitbox = hitbox;
                 hitOwner = potentialOwner;
             }
         }
 
-        return (firstHit, hitOwner);
+        return (firstHit, hitOwner, retHitbox);
     }
 
     // Runs the given delegate for every single hitbox on the ray

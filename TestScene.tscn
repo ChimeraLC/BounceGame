@@ -1,12 +1,11 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=7 format=2]
 
 [ext_resource path="res://Playfield/Field.tscn" type="PackedScene" id=1]
 [ext_resource path="res://Player/Player.tscn" type="PackedScene" id=2]
 [ext_resource path="res://Shaders/CRTShader.tres" type="Material" id=3]
-[ext_resource path="res://Global/Particles/ParticleLayer.cs" type="Script" id=4]
+[ext_resource path="res://Global/Particles/ParticleLayer.tscn" type="PackedScene" id=4]
 [ext_resource path="res://Global/Debug/DebugManager.tscn" type="PackedScene" id=5]
 [ext_resource path="res://UI/MainUI.tscn" type="PackedScene" id=6]
-[ext_resource path="res://Global/Particles/HitParticle.tscn" type="PackedScene" id=7]
 
 [node name="World" type="Node2D"]
 
@@ -38,9 +37,6 @@ margin_bottom = 600.0
 z_index = 20
 
 [node name="Player" parent="ViewportContainer/Viewport/WorldRoot" instance=ExtResource( 2 )]
-position = Vector2( 476, 169 )
+position = Vector2( 506, 180 )
 
-[node name="ParticleLayer" type="Node2D" parent="ViewportContainer/Viewport/WorldRoot"]
-z_index = 5
-script = ExtResource( 4 )
-hitParticleScene = ExtResource( 7 )
+[node name="ParticleLayer" parent="ViewportContainer/Viewport/WorldRoot" instance=ExtResource( 4 )]

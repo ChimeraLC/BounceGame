@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=2]
+
+[ext_resource path="res://Global/Particles/LaserParticle.tscn" type="PackedScene" id=1]
+[ext_resource path="res://Global/Particles/HitParticle.tscn" type="PackedScene" id=2]
+[ext_resource path="res://Global/Particles/ParticleLayer.cs" type="Script" id=3]
+
+[node name="ParticleLayer" type="Node2D"]
+z_index = 5
+script = ExtResource( 3 )
+hitParticleScene = ExtResource( 2 )
+laserParticleScene = ExtResource( 1 )

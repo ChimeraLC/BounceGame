@@ -135,6 +135,8 @@ public abstract class Enemy : Node2D, HitboxOwner
         if (Player.Instance != null)
         {
             Player.Instance.OnEnemyKilled(xpWorth);
+            if (IsBoss())
+                Player.Instance.LevelUp();
         }
 
         CollisionManager.RemoveHitbox(GetHitbox());
@@ -143,6 +145,6 @@ public abstract class Enemy : Node2D, HitboxOwner
             EnemyManager.BossActive = false;
 
         // TODO: Move this into individual enemy code
-        ParticleLayer.RequestBigHitParticle(GlobalPosition);
+        ParticleLayer.RequestSpecificHitParticle(GlobalPosition, 0.2f);
     }
 }

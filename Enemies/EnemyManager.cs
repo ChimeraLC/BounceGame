@@ -68,9 +68,9 @@ public class EnemyManager
         [EnemyType.JellyfishPregnant] = 3,
 
 
-        // Not relevant?
-        [EnemyType.TeethBoss] = 20,
-        [EnemyType.IntestinesBoss] = 20,
+        // Set to 0, since bosses always give a levelup
+        [EnemyType.TeethBoss] = 0,
+        [EnemyType.IntestinesBoss] = 0,
     };
 
     // MARK: Wave Spawning
@@ -124,7 +124,8 @@ public class EnemyManager
 
     private void TickSpawning(float delta)
     {
-        if (DebugManager.CheckFlag(DebugFlag.EnableWaveSpawning))
+        if (DebugManager.CheckFlag(DebugFlag.EnableWaveSpawning)
+            && GameManager.gameActive)
         {
             timeSinceLastWave += delta;
             if (ShouldSpawn())
@@ -177,19 +178,19 @@ public class EnemyManager
         }
 
 
-#if DEBUG
-        if (Input.IsActionJustPressed("debug_1"))
-            SpawnEnemy(EnemyType.ChaserBase);
+// #if DEBUG
+//         if (Input.IsActionJustPressed("debug_1"))
+//             SpawnEnemy(EnemyType.ChaserBase);
     
-        if (Input.IsActionJustPressed("debug_2"))
-            SpawnEnemy(EnemyType.CrawlerBasic);
+//         if (Input.IsActionJustPressed("debug_2"))
+//             SpawnEnemy(EnemyType.CrawlerBasic);
             
-        if (Input.IsActionJustPressed("debug_3"))
-            SpawnEnemy(EnemyType.TumorStatic);
+//         if (Input.IsActionJustPressed("debug_3"))
+//             SpawnEnemy(EnemyType.TumorStatic);
 
-        if (Input.IsActionJustPressed("debug_4"))
-            SpawnEnemy(EnemyType.JellyfishPregnant);
-#endif // #if DEBUG
+//         if (Input.IsActionJustPressed("debug_4"))
+//             SpawnEnemy(EnemyType.JellyfishPregnant);
+// #endif // #if DEBUG
     }
 
     private void TickEnemies(float delta)

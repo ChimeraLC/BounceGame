@@ -10,6 +10,7 @@ public partial class GameManager : Node
     public static GameManager Instance { get; private set; }
 
     public bool paused { get; private set; }
+    public static bool gameActive = false;
 
     public static bool mouseK { get; private set; }
 
@@ -19,6 +20,7 @@ public partial class GameManager : Node
     public static int CurrentFrame;
     public static Node2D WorldRoot;
     private float gameTime;
+
 
     private float lastTimeDilation;
 
@@ -36,6 +38,7 @@ public partial class GameManager : Node
         mouseK = true;
         CurrentFrame = 0;
         gameTime = 0;
+        gameActive = true;
 
         // TODO: Clean this up
         WorldRoot = GetTree().Root.GetNode<Node2D>("World/ViewportContainer/Viewport/WorldRoot");
@@ -55,6 +58,39 @@ public partial class GameManager : Node
 #if DEBUG
         enemyManager.VerifyData();
 #endif // #if DEBUG
+    }
+
+    public void Reset()
+    {
+        Logger.Log("Resetting game", LogLevel.info);
+
+        Player.Instance = null;
+        UpgradeManager.Instance = null;
+        ParticleLayer.Instance = null;
+        GetTree().ReloadCurrentScene();
+
+        WorldRoot = GetTree().Root.GetNode<Node2D>("World/ViewportContainer/Viewport/WorldRoot");
+
+        CurrentFrame = 0;
+        gameTime = 0;
+        gameActive = true;
+        paused = false;
+
+        collisionManager = new CollisionManager();
+        enemyManager = new EnemyManager();
+        latentManager = new LatentManager();
+    }
+
+    public static void GameOver()
+    {
+        Instance.GameOverImpl();
+        DebugManager.DebugStringCenter("Game Over\nPress 1 to restart\nPress 2 to continue"); 
+    }
+
+    private void GameOverImpl()
+    {
+        gameActive = false;
+
     }
 
     // Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -117,7 +153,27 @@ public partial class GameManager : Node
     private void GameTick(float delta)
     {
         if (Player.Instance != null)
-            Player.Instance.Tick(delta);
+        {
+            if (gameActive)
+            {
+                Player.Instance.Tick(delta);
+            }   
+            else
+            {
+                if (Input.IsActionJustPressed("key_1"))
+                {
+                    Reset();
+                    DebugManager.DebugStringCenter(""); 
+                }
+
+                if (Input.IsActionJustPressed("key_2"))
+                {
+                    Player.Instance.Revive();
+                    gameActive = true;
+                    DebugManager.DebugStringCenter(""); 
+                }
+            }
+        }
 
         if (ParticleLayer.Instance != null)
             ParticleLayer.Instance.Tick(delta);
@@ -160,11 +216,14 @@ public partial class GameManager : Node
 
     private void SetPaused(bool isPaused)
     {
-        paused = isPaused;
-        DebugManager.DebugStringCenter(paused ? "PAUSED" : ""); 
+        if (gameActive)
+        {
+            paused = isPaused;
+            DebugManager.DebugStringCenter(paused ? "PAUSED" : ""); 
 
-        // Update particle speed
-        ParticleLayer.UpdateParticleTick(isPaused ? 0 : lastTimeDilation);
+            // Update particle speed
+            ParticleLayer.UpdateParticleTick(isPaused ? 0 : lastTimeDilation);
+        }
     }
 
     private static void SetupDebugConfigs()
@@ -205,7 +264,7 @@ public partial class GameManager : Node
 
     private void SetupScreenShader()
     {
-        ViewportContainer viewCont = GetTree().Root.GetNode<ViewportContainer>("World/ViewportContainer");
+        ViewportContainer viewCont = Instance.GetTree().Root.GetNode<ViewportContainer>("World/ViewportContainer");
         ShaderMaterial shaderMat = viewCont.Material as ShaderMaterial;
         shaderMat.SetShaderParam("enabled", DebugManager.GetFlag(DebugFlag.EnableScreenShader));
     }

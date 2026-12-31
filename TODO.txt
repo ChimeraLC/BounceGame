@@ -1,3 +1,5 @@
 Enabling config file reading on html build
 Make piercing stack instead of only on/off
 Prevent enemies from spawning too close together
+Later waves reduce intensity but scale hp
+Fix ammo displays

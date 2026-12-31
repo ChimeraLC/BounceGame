@@ -16,6 +16,7 @@ public class ChaserEnemy : Enemy
 
     // TODO: Maybe needs a polygon hitbox of some sort?
     CircleHitbox hitbox;
+    private Node2D bodyNode;
 
     protected float moveSpeed = 40;
     protected float turnSpeed = Mathf.Pi / 3;
@@ -35,7 +36,8 @@ public class ChaserEnemy : Enemy
 
         health = 3;
 
-        Modulate = Consts.colorEnemy;
+        bodyNode = GetNode<Node2D>("BodyPolygon");
+        bodyNode.Modulate = Consts.colorEnemy;
 
         warningIndicator = GetNode<Node2D>("Warning");
         warningIndicator.GlobalPosition = GlobalPosition + Utils.GetEdgeNormal(spawnEdge) * 80;
@@ -43,7 +45,7 @@ public class ChaserEnemy : Enemy
 
     protected override void EnableHitflash(bool enabled)
     {
-        Modulate = enabled ? Consts.colorLight : Consts.colorEnemy;
+        bodyNode.Modulate = enabled ? Consts.colorLight : Consts.colorEnemy;
     }
 
     public override Vector2 GetSpawnpoint()

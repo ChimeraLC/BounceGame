@@ -9,7 +9,7 @@ public class UpgradeManager : Control
     public PackedScene UpgradeCardPrefab;
     private Random rand = new Random();
 
-    public static UpgradeManager Instance {get; private set;}
+    public static UpgradeManager Instance;
     private Control upgradeCenter;
 
     private HashSet<UpgradeCard> activeCards;
@@ -138,10 +138,13 @@ public class UpgradeManager : Control
             case Upgrade.Shotgun:
                 Player.Instance.ReplaceGun(new Shotgun());
             break;
+            case Upgrade.Laser:
+                Player.Instance.ReplaceGun(new Laser());
+            break;
             default:
-                Player.Instance.upgradeTracker.AddUpgrade(upgrade);
             break;
         }
+        Player.Instance.upgradeTracker.AddUpgrade(upgrade);
         
     }
 
