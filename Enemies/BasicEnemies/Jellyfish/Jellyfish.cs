@@ -7,6 +7,7 @@ public class Jellyfish : Enemy
     protected CircleHitbox hitbox;
     protected enum JellyState
     {
+        Spawning,
         Idle, // Between Dashes
         Dashing, // Dashing
     }
@@ -20,8 +21,14 @@ public class Jellyfish : Enemy
     protected Vector2 facingDirection;
     protected float rotationDirection = 0;
 
+    protected Node2D warningIndicator;
+    protected Node2D bodyNode;
+    protected Node2D leftLeg;
+    protected Node2D rightLeg;
+    protected const float legRotation = Mathf.Pi / 6;
+    protected FieldEdge spawnEdge;
 
-    protected  JellyState currentState = JellyState.Idle;
+    protected  JellyState currentState = JellyState.Spawning;
 
     public override void _Ready()
     {
@@ -29,12 +36,27 @@ public class Jellyfish : Enemy
 
         hitbox = new CircleHitbox(this, Position, 18);
 
+        bodyNode = GetNode<Node2D>("BodyPolygon");
+        bodyNode.Modulate = Consts.colorEnemy;
+        rightLeg = bodyNode.GetNode<Node2D>("RightLeg");
+        leftLeg = bodyNode.GetNode<Node2D>("LeftLeg");
+        warningIndicator = GetNode<Node2D>("Warning");
+        warningIndicator.GlobalPosition = GlobalPosition + Utils.GetEdgeNormal(spawnEdge) * 80;
+        warningIndicator.GlobalRotation = 0;
+        stateTimer = 2.1f;
+
         health = 4;
+    }
+    
+    protected override void EnableHitflash(bool enabled)
+    {
+        bodyNode.Modulate = enabled ? Consts.colorLight : Consts.colorEnemy;
     }
     
     public override Vector2 GetSpawnpoint()
     {
-        (Vector2 spawnPoint, FieldEdge spawnEdge) = Utils.GenerateRandomEdgepoint(32, -40, 
+        Vector2 spawnPoint;
+        (spawnPoint, spawnEdge) = Utils.GenerateRandomEdgepoint(32, -40, 
             FieldEdge.Left | FieldEdge.Right | FieldEdge.Top | FieldEdge.Bottom);
 
         Rotation = Utils.GetEdgeNormal(spawnEdge).Angle();
@@ -52,8 +74,17 @@ public class Jellyfish : Enemy
 
         switch (currentState)
         {
-
+            case JellyState.Spawning:
+                warningIndicator.Visible = stateTimer % 0.3 > 0.15;
+                if (stateTimer <= 0)
+                {
+                    // Immediately start dash sequence
+                    currentState = JellyState.Idle;
+                }
+            break;
             case JellyState.Idle:
+            leftLeg.Rotation = Utils.SCurve(0, legRotation, 1 - stateTimer / 0.5f);
+            rightLeg.Rotation = -Utils.SCurve(0, legRotation, 1 - stateTimer / 0.5f);
             if (stateTimer <= 0)
             {
                 if (dashCount == 0)
@@ -66,6 +97,9 @@ public class Jellyfish : Enemy
             case JellyState.Dashing:
             // This isn't precise physics
             Position += facingDirection * delta * stateTimer * stateTimer * 40;
+            leftLeg.Rotation = Mathf.Max(legRotation * (1 - (dashLength - stateTimer) * 3), 0);
+            rightLeg.Rotation = -Mathf.Max(legRotation * (1 - (dashLength - stateTimer) * 3), 0);
+
             
             if (stateTimer <= 0)
             {

@@ -153,6 +153,7 @@ public class Laser : Gun
     // TODO: Update display when having moreAmmo
     public override void DisplayAmmo(Control owner, Vector2 centerPosition)
     {
-        owner.DrawRect(new Rect2(centerPosition - bulletShape / 2, new Vector2(bulletShape.x, bulletShape.y * remainingCharge / GetMaxCharge())), Consts.colorDark);
+        owner.DrawRect(new Rect2(centerPosition - bulletShape / 2 +
+            Vector2.Down * (bulletShape.y * (1 - remainingCharge / GetMaxCharge())), new Vector2(bulletShape.x, bulletShape.y * remainingCharge / GetMaxCharge())), Consts.colorDark);
     }
 }

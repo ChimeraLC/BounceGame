@@ -20,6 +20,13 @@ public class TickEnemy : Enemy
 
         health = 1;
         blocksBullets = false;
+
+        Modulate = Consts.colorEnemy;
+    }
+    
+    protected override void EnableHitflash(bool enabled)
+    {
+        Modulate = enabled ? Consts.colorLight : Consts.colorEnemy;
     }
 
     protected override void TickMainPlayer(float delta)
@@ -63,5 +70,10 @@ public class TickEnemy : Enemy
     public override Hitbox GetHitbox()
     {
         return hitbox;
+    }
+
+    protected override void SpawnDeathParticles()
+    {
+        ParticleLayer.RequestSpecificHitParticle(GlobalPosition, 0.08f);
     }
 }

@@ -12,6 +12,13 @@ public partial class TumorStaticEnemy : Enemy
     CircleHitbox hitbox;
     Node2D tumorBody;
 
+    protected enum TumorState
+    {
+        None,
+        Spawning,
+        Active,
+    }
+
     protected int minHealth = 2;
     protected int maxHealth = 5;
     protected int chosenSize;
@@ -19,8 +26,9 @@ public partial class TumorStaticEnemy : Enemy
     protected float age;
 
     protected Vector2 spawnDirection;
-    protected List<Sprite> tumorSprites = new List<Sprite>();
+    protected List<Polygon2D> tumorNodes = new List<Polygon2D>();
     protected List<float> tumorOffsets = new List<float>();
+    protected TumorState state = TumorState.Spawning;
 
     public override void _Ready()
     {
@@ -31,25 +39,29 @@ public partial class TumorStaticEnemy : Enemy
         spriteSize = GetHitboxSize(chosenSize);
 
         tumorBody = GetNode<Node2D>("TumorBody");
-        tumorBody.Scale = new Vector2(spriteSize, spriteSize);
+        tumorBody.Modulate = Consts.colorEnemy;
+
         hitbox = new CircleHitbox(this, Position, spriteSize);
+        hitbox.SetEnabled(false);
 
         Vector2 perp = new Vector2(-spawnDirection.y, spawnDirection.x);
 
         // Place pulsating health indicators
         for (int i = 0; i < chosenSize; i++)
         {
-            Sprite newSprite = new Sprite
+            Polygon2D newGon = new Polygon2D
             {
-                Texture = tumorTexture
+                Polygon = Consts.Hexagon,
+                Color = Consts.colorDanger
             };
-            tumorSprites.Add(newSprite);
-            AddChild(newSprite);
+            tumorNodes.Add(newGon);
+            AddChild(newGon);
 
             float horizontalPosition = -spriteSize + 2 * spriteSize * (i+1) / (chosenSize + 1);
             horizontalPosition += Utils.RandRange(-5, 5);
             float verticalPosition = Utils.RandRange(0, Utils.TriangleLeg(horizontalPosition, spriteSize) - 10);
-            newSprite.Position = spawnDirection * verticalPosition + perp * horizontalPosition;
+            newGon.Position = spawnDirection * verticalPosition + perp * horizontalPosition;
+            newGon.Scale = Vector2.Zero;
 
             tumorOffsets.Add(Utils.RandRange(0, 2 * Mathf.Pi));
         }
@@ -58,19 +70,47 @@ public partial class TumorStaticEnemy : Enemy
         health = chosenSize + 1;
     }
 
+    protected override void EnableHitflash(bool enabled)
+    {
+        tumorBody.Modulate = enabled ? Consts.colorLight : Consts.colorEnemy;
+    }
+
+    protected override void TickMain(float delta)
+    {
+    }
     protected override void TickAnimation(float delta)
     {
         age += delta * 2;
-        for (int i = 0; i < tumorSprites.Count; i++)
+        switch (state)
         {
-            tumorSprites[i].Scale = (0.4f + Mathf.Max(0, Mathf.Cos(age + tumorOffsets[i]) - 0.9f)) * Vector2.One;
+            case TumorState.Spawning:
+                tumorBody.Scale = Utils.SCurve(0, spriteSize, age / 4) * Vector2.One;
+                if (age >= 4)
+                {
+                    state = TumorState.Active;
+                    hitbox.SetEnabled(true);
+                }
+                if (age >= 3)
+                {
+                    for (int i = 0; i < tumorNodes.Count; i++)
+                    {
+                        tumorNodes[i].Scale = (age - 3) * (0.4f + Mathf.Max(0, Mathf.Cos(age + tumorOffsets[i]) - 0.9f)) * 32 * Vector2.One;
+                    }
+                }
+            break;
+            case TumorState.Active:
+                for (int i = 0; i < tumorNodes.Count; i++)
+                {
+                    tumorNodes[i].Scale = (0.4f + Mathf.Max(0, Mathf.Cos(age + tumorOffsets[i]) - 0.9f)) * 32 * Vector2.One;
+                }
+                tumorBody.Scale = spriteSize * (1 + Mathf.Max(0, Mathf.Cos(age) - 0.9f) / 2) * Vector2.One;
+            break;
         }
-        tumorBody.Scale = spriteSize * (1 + Mathf.Max(0, Mathf.Cos(age) - 0.9f) / 2) * Vector2.One;
     }
 
     private float GetHitboxSize(int size)
     {
-        return size * 10 + 30;
+        return size * 10 + 40;
     }
 
     public override Vector2 GetSpawnpoint()
@@ -82,11 +122,12 @@ public partial class TumorStaticEnemy : Enemy
 
     protected override void OnTakeDamage(float damage, DamageType damageType = DamageType.Ballistic)
     {
-        while (tumorSprites.Count > health -1 && tumorSprites.Count > 0)
+        while (tumorNodes.Count > health -1 && tumorNodes.Count > 0)
         {
-            Sprite removedSprite = tumorSprites.Last();
-            tumorSprites.RemoveAt(tumorSprites.Count - 1);
-            removedSprite.QueueFree();
+            Polygon2D removedNode = tumorNodes.Last();
+            ParticleLayer.RequestSpecificHitParticle(removedNode.GlobalPosition, 0.15f);
+            tumorNodes.RemoveAt(tumorNodes.Count - 1);
+            removedNode.QueueFree();
         }
     }
 
@@ -95,5 +136,9 @@ public partial class TumorStaticEnemy : Enemy
     public override Hitbox GetHitbox()
     {
         return hitbox;
+    }
+    protected override void SpawnDeathParticles()
+    {
+        ParticleLayer.RequestSpecificHitParticle(GlobalPosition, 0.1f + 0.05f * chosenSize);
     }
 }

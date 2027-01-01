@@ -401,10 +401,13 @@ public class Player : Node2D, HitboxOwner
 
     public void TakeDamage(int damage)
     {
+        if (damage <= 0)
+            return;
+            
         if (hitTimer <= 0)
         {
             hitTimer = InvulTimer;
-            health -= damage;
+            health = Math.Max(0, health - damage);
             OnHealthUpdate();
 
             // Losing the game

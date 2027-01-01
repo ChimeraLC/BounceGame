@@ -15,7 +15,7 @@ public class ChaserEnemy : Enemy
     protected Node2D warningIndicator;
 
     // TODO: Maybe needs a polygon hitbox of some sort?
-    CircleHitbox hitbox;
+    protected CircleHitbox hitbox;
     private Node2D bodyNode;
 
     protected float moveSpeed = 40;
@@ -41,6 +41,7 @@ public class ChaserEnemy : Enemy
 
         warningIndicator = GetNode<Node2D>("Warning");
         warningIndicator.GlobalPosition = GlobalPosition + Utils.GetEdgeNormal(spawnEdge) * 80;
+        warningIndicator.GlobalRotation = 0;
     }
 
     protected override void EnableHitflash(bool enabled)

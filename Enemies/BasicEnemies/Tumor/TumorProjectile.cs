@@ -5,8 +5,8 @@ public partial class TumorProjectile : Enemy
     private CircleHitbox hitbox;
     private Node2D spriteBody;
     private Vector2 direction;
-    private float lifetime = 10;
-    private const float moveSpeed = 30;
+    private float lifetime = 20;
+    private const float moveSpeed = 80;
 
     public override void _Ready()
     {
@@ -24,11 +24,17 @@ public partial class TumorProjectile : Enemy
 
     protected override void TickMain(float delta)
     {
-        GlobalPosition += direction * delta * 30;
+        GlobalPosition += direction * delta * moveSpeed;
 
         lifetime -= delta;
         if (lifetime <= 0 && IsAlive())
             Suicide();
+    }
+
+    public override int DealContactDamage(Player player)
+    {
+        Suicide();
+        return base.DealContactDamage(player);
     }
 
 

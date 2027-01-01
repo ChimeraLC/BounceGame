@@ -7,10 +7,13 @@ public class ChaserBombEnemy : ChaserEnemy
     protected float triggerRadius = 80;
 
     private Node2D explosionDisplay;
+    private float explosionRotation = 0;
 
     public override void _Ready()
     {
         base._Ready();
+
+        hitbox.radius = 8;
 
         explosionDisplay = GetNode<Node2D>("ExplosionDisplay");
         explosionDisplay.Scale = new Vector2(triggerRadius, triggerRadius);
@@ -37,6 +40,9 @@ public class ChaserBombEnemy : ChaserEnemy
             TickExploding(delta);
             break;
         }
+
+        explosionRotation += delta / 10;
+        explosionDisplay.GlobalRotation = explosionRotation;
     }
     
     protected override void TickWarning(float delta)

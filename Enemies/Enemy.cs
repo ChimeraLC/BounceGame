@@ -145,6 +145,11 @@ public abstract class Enemy : Node2D, HitboxOwner
             EnemyManager.BossActive = false;
 
         // TODO: Move this into individual enemy code
+        SpawnDeathParticles();
+    }
+
+    protected virtual void SpawnDeathParticles()
+    {
         ParticleLayer.RequestSpecificHitParticle(GlobalPosition, 0.2f);
     }
 }

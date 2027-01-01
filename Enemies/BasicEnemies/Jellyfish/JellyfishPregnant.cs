@@ -3,6 +3,7 @@ using Godot;
 // Version of the jellyfish that spawns ticks on death
 public class JellyfishPregnant : Jellyfish
 {
+    float age = 0;
     protected override void OnDeath()
     {
         base.OnDeath();
@@ -20,5 +21,12 @@ public class JellyfishPregnant : Jellyfish
                 ));
             }
         }
+    }
+
+    protected override void TickAnimation(float delta)
+    {
+        base.TickAnimation(delta);
+        age += delta * 3;
+        bodyNode.Scale = 1.5f * (1 + Mathf.Max(0, Mathf.Cos(age) - 0.8f) / 2) * Vector2.One;
     }
 }

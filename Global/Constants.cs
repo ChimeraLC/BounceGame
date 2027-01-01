@@ -50,4 +50,15 @@ public static class Consts
     // Derived
     public static int FieldWidth = FieldRight - FieldLeft;
     public static int FieldHeight = FieldBottom - FieldTop;
+
+    // Shapes
+    public static Vector2[] Hexagon = new Vector2[]
+    {
+        new Vector2(1, 0),
+        new Vector2(0.5f, 0.866f),
+        new Vector2(-0.5f, 0.866f),
+        new Vector2(-1, 0),
+        new Vector2(-0.5f, -0.866f),
+        new Vector2(0.5f, -0.866f)
+    };
 }

@@ -8,5 +8,4 @@ script = ExtResource( 1 )
 tumorTexture = ExtResource( 2 )
 
 [node name="TumorBody" type="Polygon2D" parent="."]
-color = Color( 0.407843, 0.219608, 0.219608, 1 )
 polygon = PoolVector2Array( 1, 0, 0.7, 0.7, 0, 1, -0.7, 0.7, -1, 0, -0.7, -0.7, 0, -1, 0.7, -0.7 )

@@ -94,4 +94,13 @@ public static partial class Utils
         difference = (2 * difference) % (2 * Mathf.Pi) - difference;
         return Mathf.Sign(difference);
     }
+
+    public static float SCurve(float start, float end, float progress, float beta = 2)
+    {
+        if (progress <= 0)  return start;
+        if (progress >= 1) return end;
+        float proportion = Mathf.Pow((1 - progress) / progress, beta);
+        proportion = 1 / (1 + proportion);
+        return proportion * (end - start) + start;
+    }
 }
